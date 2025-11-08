@@ -13,7 +13,9 @@ export default defineConfig(({ command, mode }): UserConfig => {
   const { UNI_PLATFORM } = process.env;
   console.log('UNI_PLATFORM -> ', UNI_PLATFORM); // 得到 mp-weixin, h5, app 等
 
-  const env = loadEnv(mode, fileURLToPath(new URL('./env', import.meta.url)));
+  //const env = loadEnv(mode, fileURLToPath(new URL('./env', import.meta.url)));
+  // Windows 上 new URL + fileURLToPath 在部分 Node 版本会触发 ESM loader 路径问题，这里统一改用 CWD 解析
+  const env = loadEnv(mode, path.resolve(process.cwd(), 'env'));
   console.log('环境变量 env -> ', env);
 
   const isBuild = process.env.NODE_ENV === 'production';
@@ -24,7 +26,8 @@ export default defineConfig(({ command, mode }): UserConfig => {
       // https://cn.vitejs.dev/config/#resolve-alias
       alias: {
         // 设置别名
-        '@': fileURLToPath(new URL('./src', import.meta.url)),
+        //'@': fileURLToPath(new URL('./src', import.meta.url)),
+        '@': path.resolve(process.cwd(), 'src'),
       },
     },
     // vite 相关配置
